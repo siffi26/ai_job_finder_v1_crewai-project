@@ -1,0 +1,39 @@
+---
+analyze_resume:
+  description: 'Read the resume file located at {resume_path}. Extract and summarize:
+    (1) top technical skills and tools, (2) job titles held and seniority level, (3)
+    years of total experience, (4) domain expertise (e.g. ML, NLP, computer vision,
+    backend, etc.), (5) education background, (6) notable achievements or projects.
+    This profile will be used to find matching job postings.'
+  expected_output: 'A structured candidate profile including: skills list, seniority
+    level, experience summary, domain expertise, education, and key highlights — ready
+    to be used for job matching.'
+  agent: resume_analyst
+search_matching_jobs:
+  description: |-
+    Using the candidate profile from the resume analysis, search the web for recently posted (last 30 days) job openings that match their skills, seniority, and domain. Apply these strict filters:
+    - Location: Remote OR Pasadena, CA
+    - Company size: Large, established companies (500+ employees) with significant AI/ML focus (e.g. Google, Meta, Microsoft, NVIDIA, Apple, Amazon, OpenAI, Anthropic, Salesforce, IBM, Intel, Qualcomm, JPL, etc.)
+    - Role type: Must align with the candidate's domain and seniority
+    Search multiple job boards (LinkedIn, Indeed, Greenhouse, Lever, company career pages) and return at least 10 job listings with: title, company, location, date posted, brief description, and direct apply URL.
+  expected_output: 'A list of at least 10 recently posted, relevant job openings —
+    each with: job title, company name, location (remote/Pasadena), date posted, 2-3
+    sentence description, and a direct apply link.'
+  agent: job_search_specialist
+  context:
+  - analyze_resume
+generate_job_match_report:
+  description: Using the candidate profile and the list of found job postings, rank
+    and evaluate each job based on how well it fits the candidate. For each job, score
+    the match (0-100%) and explain why. Then produce a clean, well-formatted markdown
+    report that the candidate can use immediately to apply. Sort by match score descending.
+  expected_output: "A markdown report titled \"\U0001F3AF Your AI Job Matches\" with:\n-
+    A brief summary of the candidate's profile\n- A ranked list of jobs, each containing:\n
+    \ - Job title & company (with emoji indicators for remote \U0001F310 / onsite
+    \U0001F3E2)\n  - Match score (e.g. ✅ 92% Match)\n  - Location & date posted\n
+    \ - Why it's a great fit (2-3 bullet points)\n  - \U0001F517 [Apply Now](direct_url)\n-
+    A footer tip for applying"
+  agent: job_match_reporter
+  context:
+  - analyze_resume
+  - search_matching_jobs
